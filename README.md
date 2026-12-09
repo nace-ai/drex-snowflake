@@ -89,8 +89,9 @@ For images, pass scoped file URLs from a stage the caller can read to
 
 ## Configuration and behavior
 
-Text and JSON calls default to `drex-v2.0`; image calls default to `drex-max`. Optional arguments may be omitted
-from the right, or all arguments named; Snowflake does not mix named and positional arguments.
+Text and JSON calls default to `drex-v2.0`; image calls default to `drex-max`. Both are retired ids that Drex answers
+with `drex-max-v1.2`; name `drex-latest` for text. Optional arguments may be omitted from the right, or all
+arguments named; Snowflake does not mix named and positional arguments.
 
 Each handler allows eight concurrent requests per batch; the warehouse runs multiple batches at once.
 Review [concurrency](docs/INSTALL.md#concurrency) before a large query. Invalid questions, authentication failures

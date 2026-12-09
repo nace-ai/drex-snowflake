@@ -14,7 +14,7 @@ They expose Drex decisions with Snowflake's types.
 ```sql
 SELECT drex_choice(body, 'What is this support ticket about?', ['billing', 'technical', 'account']) FROM tickets;
 
-SELECT drex_noul(body, 'Is the customer asking for a refund?', NULL, 'drex-max') FROM tickets;
+SELECT drex_noul(body, 'Is the customer asking for a refund?', NULL, 'drex-latest') FROM tickets;
 
 SELECT drex_score(body, 'How upset is the customer?', ['Calm', 'Mildly annoyed', 'Frustrated', 'Angry']):score
 FROM tickets;
@@ -29,7 +29,7 @@ SELECT drex_decide(
 ```
 
 Optional arguments can be left off from the right, or every argument named:
-`drex_noul(input => body, instructions => 'Refund?', model => 'drex-max')`. Snowflake doesn't mix named and
+`drex_noul(input => body, instructions => 'Refund?', model => 'drex-latest')`. Snowflake doesn't mix named and
 positional arguments in one call.
 
 The functions live in `DREX.PUBLIC`. From another schema, call them as `drex.public.drex_choice(...)`, or add the schema
@@ -70,7 +70,8 @@ ALTER SESSION SET SEARCH_PATH = '$current, $public, drex.public';
                            PARSE_JSON('{"receipt": {"type": "noul", "instructions": "Is this a receipt?"}}')):answers
   FROM DIRECTORY(@receipts);
   ```
-- **`model`**: `drex-v2.0` by default, or `drex-max` for `drex_decide_image`; NULL or `''` is the default. The name is
+- **`model`**: `drex-v2.0` by default, or `drex-max` for `drex_decide_image`, both retired ids that Drex answers with
+  `drex-max-v1.2`; name `drex-latest` for text. NULL or `''` is the default. The name is
   checked, exactly as written, against `GET /v1/models`, which each handler process fetches once and again for a name it lacks. Images need
   a model that reads them (`drex-max`, `drex-max-v1.1`).
 
