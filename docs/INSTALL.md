@@ -132,7 +132,7 @@ the new release, make the local copy of `setup.sql` again as in [Setup](#setup),
 
 ```sh
 git fetch --tags
-git checkout v0.2.0
+git checkout v0.2.1
 ```
 
 The script replaces the functions and the staged module and keeps the secrets, so the key stays. If you lowered

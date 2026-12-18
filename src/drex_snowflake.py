@@ -37,7 +37,7 @@ from nace_sdk import (
 from pydantic import RootModel
 from pydantic_core import to_json
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 #: Sent as X-Nace-Client, so Drex records this integration with each request
 CLIENT_INFO = f"drex-snowflake/{__version__}"
 
@@ -56,8 +56,10 @@ MAX_IMAGE_BYTES = 16 * 1024 * 1024
 MAX_BODY_BYTES = 4 * 1024 * 1024
 
 #: The versions that read images. Drex's GET /v1/models has no image field, so this module keeps the list; a listed
-#: model reads images when it is one of these or its alias_for names one. OpenRouter lists each model's modalities
-IMAGE_MODELS = frozenset({"drex-max", "drex-max-v1.1"})
+#: model reads images when it is one of these or its alias_for names one. drex-max and drex-max-v1.1 are now retired ids
+#: whose alias_for is drex-max-v1.2, and drex-latest points to drex-max-v2; the old names stay for a deployment that
+#: still serves them. OpenRouter lists each model's modalities
+IMAGE_MODELS = frozenset({"drex-max", "drex-max-v1.1", "drex-max-v1.2", "drex-max-v2"})
 
 #: Seconds for one attempt; Drex waits up to 55 for the model before it answers 529
 REQUEST_TIMEOUT_S = 60.0
@@ -866,7 +868,7 @@ def _decide_batch(spec: _Function, frame: pandas.DataFrame, batch: _Batch) -> li
             name = _model(spec.name, model, default)
             listed = batch.drex.find_model(spec.name, name)
             if spec.images and not listed.reads_images:
-                raise DrexError(f"{spec.name}: {name} does not read images; use an image model such as drex-max")
+                raise DrexError(f"{spec.name}: {name} does not read images; use an image model such as drex-latest")
             checked[key] = (wire, name)
         wire, name = checked[key]
         urls = _images(spec.name, images) if spec.images else []

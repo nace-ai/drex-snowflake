@@ -186,6 +186,26 @@ def test_images_with_a_model_that_does_not_read_them_fail_the_query(drex, staged
     assert drex.log() == []
 
 
+@pytest.mark.parametrize(
+    ("model", "served"),
+    [
+        (None, "drex-max-v1.2"),
+        ("drex-latest", "drex-max-v2"),
+        ("drex-max-v2", "drex-max-v2"),
+        ("drex-max-v1.2", "drex-max-v1.2"),
+    ],
+)
+def test_images_are_sent_to_the_current_max_models(drex, staged_images, model, served):
+    # Production's registry: drex-max (the default) and drex-max-v1.1 are retired ids that Max v1.2 answers, and
+    # drex-latest points to Max v2
+    drex.use("current-registry")
+    [body] = call("drex_decide_image", [("", "scoped://red.png", which(1), model)])
+
+    assert body["answers"]["which"]["choice"] == "red"
+    [record] = drex.log()
+    assert (record["model"], record["served_model"]) == (model or "drex-max", served)
+
+
 def test_a_null_image_or_no_images_returns_null(drex, staged_images):
     rows = [("", None, which(1), None), ("", [], which(1), None), ("", ["scoped://red.png", None], which(1), None)]
 
