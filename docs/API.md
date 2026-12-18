@@ -71,9 +71,10 @@ ALTER SESSION SET SEARCH_PATH = '$current, $public, drex.public';
   FROM DIRECTORY(@receipts);
   ```
 - **`model`**: `drex-v2.0` by default, or `drex-max` for `drex_decide_image`, both retired ids that Drex answers with
-  `drex-max-v1.2`; name `drex-latest` for text. NULL or `''` is the default. The name is
+  `drex-max-v1.2`; name `drex-latest` for text and images. NULL or `''` is the default. The name is
   checked, exactly as written, against `GET /v1/models`, which each handler process fetches once and again for a name it lacks. Images need
-  a model that reads them (`drex-max`, `drex-max-v1.1`).
+  a model that reads them: name `drex-latest` (which points to `drex-max-v2`) or `drex-max-v2`. `drex-max-v1.2` also
+  reads them, and so do `drex-max` and `drex-max-v1.1`, retired ids that Drex answers with `drex-max-v1.2`.
 
 `instructions`, `criteria`, `labels`, `levels`, `questions` and `model` are usually constants, but may vary by row. Each
 distinct value in a batch is checked once, and a value that fails a check fails the query, whichever row it is on.

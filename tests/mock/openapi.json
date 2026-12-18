@@ -1,6 +1,6 @@
 {
   "info": {
-    "description": "A subset of openapi.json at nace-ai/drex 682630dc, written by openapi_subset.py"
+    "description": "A subset of openapi.json at nace-ai/drex 682630dc, written by openapi_subset.py; the model fields (Model, SystemOneRequest model, images and questions, SystemOneResponse model) are from f4e058f3, with the older versions kept in the model enum for the mock's LEGACY registry"
   },
   "components": {
     "schemas": {
@@ -199,9 +199,8 @@
             "type": "string",
             "description": "Value to send as `model` in an evaluate request. A pinned version id, an alias such as `drex-latest`, or a retired id that a newer version now answers.",
             "examples": [
-              "drex-v1.0",
-              "drex-latest",
-              "drex-v1.1"
+              "drex-max-v1.2",
+              "drex-latest"
             ]
           },
           "description": {
@@ -219,7 +218,7 @@
             ],
             "description": "For an alias or a retired id, the pinned version that serves and bills its requests; the description of a retired id starts with `Retired on`. `null` for a pinned version.",
             "examples": [
-              "drex-v1.5",
+              "drex-max-v1.2",
               null
             ]
           }
@@ -508,22 +507,21 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/Question"
             },
-            "description": "Map of question id to question.\n\n- **Count:** at least 1 and at most 512 questions; `drex-max` and `drex-max-v1.1` allow 255 options or levels per question.\n- **Ids:** non-empty, and not only whitespace.\n- **Size:** `state` and `questions` (and `images` when it is nonempty), serialized together as JSON, must be at most 4194304 bytes.\n- **Token limits:** the `state` must fit the model's state limit, and the `state` plus the longest question must fit its row limit.\n  - `drex-v1.5`: 131,072 state, 139,264 row.\n  - `drex-v2.0`: 131,072 state, 262,144 row.\n- **Text only:** images, audio, video and PDFs anywhere in `state` or `questions` are rejected with a `422`. That covers base64 data URLs, raw base64 files, and OpenAI, Anthropic and Gemini media content parts. `drex-max` and `drex-max-v1.1` read images from the top-level `images` array instead."
+            "description": "Map of question id to question.\n\n- **Count:** at least 1 and at most 512 questions; `drex-max-v2` and `drex-max-v1.2` allow 255 options or levels per question.\n- **Ids:** non-empty, and not only whitespace.\n- **Size:** `state` and `questions` (and `images` when it is nonempty), serialized together as JSON, must be at most 4194304 bytes.\n- **Token limits:** `drex-max-v2` and `drex-max-v1.2` allow 262,144 tokens across the whole packed request: state, images, every question, and formatting and decision markers. Retired model ids follow their successor's limits.\n- **Text only:** images, audio, video and PDFs anywhere in `state` or `questions` are rejected with a `422`. That covers base64 data URLs, raw base64 files, and OpenAI, Anthropic and Gemini media content parts. `drex-max-v2` and `drex-max-v1.2` read images from the top-level `images` array instead."
           },
           "model": {
             "type": "string",
             "pattern": "^(?:drex|nacedm)-[A-Za-z0-9.-]+$",
-            "description": "Optional. Which version answers the request.\n\n- **Active pinned id** (`drex-v1.5`, `drex-v2.0`): served by that version.\n- **`drex-latest`:** served by the version it points to, currently `drex-v2.0`. It moves to a newer version only on an announced date.\n- **Retired id** (`drex-v1.0` \u2192 `drex-max`, `drex-v1.1` \u2192 `drex-v1.5`): served at its successor's price and limits, and the response `model` reports the successor.\n- **Legacy `nacedm-latest`, or no `model`:** served like `drex-latest`.\n- **Not available yet:** a registered id that isn't available yet returns `422` with issue path `model`.\n- **Anything else**, including an unregistered `drex-*` name or a TypeSafe SDK default such as `jev-latest`: returns `422` with issue path `model`.\n\n`GET /v1/models` lists each alias with its `alias_for`, and a retired id with `alias_for` set.",
+            "description": "Optional. Which version answers the request.\n\n- **Active pinned id** (`drex-max-v2`, `drex-max-v1.2`): served by that version.\n- **`drex-latest`:** served by the version it points to, currently `drex-max-v2`. It moves to a newer version only on an announced date.\n- **Compatibility ids** (`drex-max-v1.1`, `drex-max-finance`): remain accepted, resolve to their successor Drex Max v1.2, and return `drex-max-v1.2` at its price and limits. Use `drex-max-v2` for new integrations, including finance workflows.\n- **Retired id** (`drex-v1.0`, `drex-v1.1`, `drex-v1.5`, `drex-v2.0` or `drex-max` \u2192 `drex-max-v1.2`): served at its successor's price and limits, and the response `model` reports the successor.\n- **Legacy `nacedm-latest`, or no `model`:** served like `drex-latest`, with the same availability checks; there is no fallback to another model.\n- **Not available yet:** a registered id unavailable to the API key in this environment returns `422` with issue path `model`.\n- **Anything else**, including an unregistered `drex-*` name or a TypeSafe SDK default such as `jev-latest`: returns `422` with issue path `model`.\n\n`GET /v1/models` lists the models available to the requesting API key in that environment, each alias with its `alias_for`, and a retired id with `alias_for` set.",
             "examples": [
-              "drex-v1.0",
-              "drex-v2.0",
+              "drex-max-v2",
               "drex-latest"
             ]
           },
           "images": {
             "type": "array",
             "maxItems": 8,
-            "description": "`drex-max` and `drex-max-v1.1` only; any other model returns 422 `images require drex-max or drex-max-v1.1`. Ordered images shared by every question, placed before the state; refer to them as Image 1, Image 2 and so on. Up to 16 MiB per image and 32 MiB combined. Use workspace_file references to uploaded files for large images; inline images count toward the 4 MiB body limit. PNG, JPEG or WebP, up to 40 megapixels before resizing. Both allow at most 255 options or levels per question, with or without images.",
+            "description": "Served by `drex-max-v2`, `drex-max-v1.2`, `drex-latest` and retired ids (including `drex-max-finance`) that resolve to Max v1.2; a text-only model returns 422 `images require a Drex Max model; use drex-latest`. Ordered images shared by every question, placed before the state; refer to them as Image 1, Image 2 and so on. Up to 16 MiB per image and 32 MiB combined. Use workspace_file references to uploaded files for large images; inline images count toward the 4 MiB body limit. PNG, JPEG or WebP, up to 40 megapixels before resizing. Max v2 and Max v1.2 allow at most 255 options or levels per question, with or without images.",
             "items": {
               "oneOf": [
                 {
@@ -578,9 +576,11 @@
               "drex-v1.5",
               "drex-v2.0",
               "drex-max",
-              "drex-max-v1.1"
+              "drex-max-v1.1",
+              "drex-max-v1.2",
+              "drex-max-v2"
             ],
-            "description": "The pinned version that served the request, never an alias or a retired id. It is the version `model` named, the successor of a retired id (`drex-max` for `drex-v1.0`, `drex-v1.5` for `drex-v1.1`), or the version `drex-latest` points to (currently `drex-v2.0`) when `model` is `drex-latest` or `nacedm-latest`, or is omitted. The request is billed at this version's price."
+            "description": "The pinned version that served the request, never an alias or a retired id. It is the version `model` named, the successor of a retired id (`drex-max-v1.2` for `drex-v1.0`, `drex-v1.1`, `drex-v1.5` or `drex-max`), or the version `drex-latest` points to (currently `drex-max-v2`) when `model` is `drex-latest` or `nacedm-latest`, or is omitted. The request is billed at this version's price."
           },
           "answers": {
             "type": "object",

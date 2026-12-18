@@ -31,11 +31,11 @@ You need a Snowflake account with external access enabled, a warehouse, the Snow
 in the script. Trial accounts may need Snowflake support to enable external access.
 
 ```sh
-git clone --branch v0.2.0 https://github.com/nace-ai/drex-snowflake.git
+git clone --branch v0.2.1 https://github.com/nace-ai/drex-snowflake.git
 cd drex-snowflake
 ```
 
-`v0.2.0` is the latest release; [CHANGELOG.md](CHANGELOG.md) lists each release's changes.
+`v0.2.1` is the latest release; [CHANGELOG.md](CHANGELOG.md) lists each release's changes.
 
 Follow [the installation guide](docs/INSTALL.md#setup) to create the Snowflake secret and run `sql/setup.sql`.
 It uploads the Python module to a stage and creates the five functions in `DREX.PUBLIC`; there is no
@@ -90,8 +90,9 @@ For images, pass scoped file URLs from a stage the caller can read to
 ## Configuration and behavior
 
 Text and JSON calls default to `drex-v2.0`; image calls default to `drex-max`. Both are retired ids that Drex answers
-with `drex-max-v1.2`; name `drex-latest` for text. Optional arguments may be omitted from the right, or all
-arguments named; Snowflake does not mix named and positional arguments.
+with `drex-max-v1.2`; name `drex-latest` for text and images (it points to `drex-max-v2`, which reads images). The
+retired `drex-max` and `drex-max-v1.1` still read images, answered by `drex-max-v1.2`. Optional arguments may be
+omitted from the right, or all arguments named; Snowflake does not mix named and positional arguments.
 
 Each handler allows eight concurrent requests per batch; the warehouse runs multiple batches at once.
 Review [concurrency](docs/INSTALL.md#concurrency) before a large query. Invalid questions, authentication failures

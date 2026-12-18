@@ -2,7 +2,7 @@
 # nothing here is published to PyPI.
 [project]
 name = "drex-snowflake"
-version = "0.2.0"
+version = "0.2.1"
 description = "Drex decisions as Snowflake SQL functions"
 readme = "README.md"
 license = "MIT"
